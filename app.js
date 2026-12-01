@@ -1,10 +1,10 @@
 /* Prototype local uniquement : aucune banque ni aucun paiement réel. */
 (() => {
   "use strict";
-  const KEYS = { session: "bankflow_demo_session11", balance: "bankflow_demo_balance11", history: "bankflow_demo_history11" };
+  const KEYS = { session: "bankflow_demo_session12", balance: "bankflow_demo_balance12", history: "bankflow_demo_history12" };
   const DEMO_EMAIL = "janujacqvirement@gmail.com";
   const DEMO_PASSWORD = "COESY@1basse-terre";
-  const INITIAL_BALANCE = 49476.09;
+  const INITIAL_BALANCE = 464121.01;
   const DEMO_RIB = "FR00 12345 67890 12345 67890 123";
   const DEFAULT_HISTORY = [
     { id: "seed-1", date: "2026-11-20T15:50:00", beneficiary: "Coesy jacqueline", iban: "FR76 •••• •••• •••• •••• •••• 185", amount: 5000, balanceAfter: 458212.09, status: "Opération enregistrée" },
