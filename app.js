@@ -6,12 +6,6 @@
   const DEMO_PASSWORD = "COESY@1basse-terre";
   const INITIAL_BALANCE = 464121.01;
   const DEMO_RIB = "FR00 12345 67890 12345 67890 123";
-  const DEFAULT_HISTORY = [
-    { id: "seed-1", date: "2026-11-20T15:50:00", beneficiary: "Coesy jacqueline", iban: "FR76 •••• •••• •••• •••• •••• 185", amount: 5000, balanceAfter: 458212.09, status: "Opération enregistrée" },
-    { id: "seed-2", date: "2026-11-20T15:54:00", beneficiary: "Coesy januel", iban: "FR76 •••• •••• •••• •••• •••• 492", amount: 5000, balanceAfter: 453212.09, status: "Opération enregistrée" },
-    { id: "seed-3", date: "2026-11-20T15:59:00", beneficiary: "Coesy jacqueline", iban: "FR76 •••• •••• •••• •••• •••• 804", amount: 261811, balanceAfter: 191401.09, status: "Opération enregistrée" },
-    { id: "seed-4", date: "2026-11-20T16:02:00", beneficiary: "Coesy januel", iban: "FR76 •••• •••• •••• •••• •••• 639", amount: 142025, balanceAfter: 49376.09, status: "Opération enregistrée" }
-  ];
   const $ = (selector) => document.querySelector(selector);
   const page = document.body.dataset.page || "login";
   let amountsVisible = true;
@@ -20,9 +14,7 @@
   const saveBalance = (value) => localStorage.setItem(KEYS.balance, value.toFixed(2));
   const history = () => {
     try {
-      const raw = localStorage.getItem(KEYS.history);
-      if (raw === null) return DEFAULT_HISTORY.slice();
-      const value = JSON.parse(raw);
+      const value = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
       return Array.isArray(value) ? value : [];
     } catch { return []; }
   };
