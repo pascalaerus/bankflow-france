@@ -41,7 +41,32 @@
   function setupTransfer() { const form = $("#transferForm"); if (!form) return; const available = $("#availableSmall"); if (available) { available.dataset.value = euro(balance()); available.dataset.sensitive = "true"; } const amountInput = $("#amount"); if (amountInput) amountInput.max = balance().toFixed(2); visibility(); form.addEventListener("submit", (event) => { event.preventDefault(); const error = $("#transferError"); error.textContent = ""; const beneficiary = $("#beneficiary").value.trim(); const iban = $("#iban").value.trim().replace(/\s+/g, "").toUpperCase(); const amount = Number(amountInput.value); const current = balance(); if (!beneficiary || !iban || !Number.isFinite(amount) || amount <= 0) { error.textContent = "Saisissez un bénéficiaire, un RIB de test et un montant valide."; return; } if (iban.length < 14 || iban.length > 34) { error.textContent = "Le RIB de test doit contenir entre 14 et 34 caractères."; return; } if (amount > current) { error.textContent = "Solde disponible insuffisant."; return; } const next = Math.round((current - amount + Number.EPSILON) * 100) / 100; const items = history(); items.push({ id: `${Date.now()}-${Math.random()}`, date: new Date().toISOString(), beneficiary, iban: maskIban(iban), amount: Math.round(amount * 100) / 100, balanceAfter: next, status: "Opération enregistrée" }); saveBalance(next); saveHistory(items); form.reset(); renderTransfer(); toast(`Virement de ${euro(amount)} ajouté aux validations.`); }); }
   function renderTransfer() { const el = $("#availableSmall"); if (el) { el.dataset.value = euro(balance()); el.dataset.sensitive = "true"; } const amount = $("#amount"); if (amount) amount.max = balance().toFixed(2); visibility(); }
   function setupHistory() { $("#clearHistoryBtn")?.addEventListener("click", () => { if (!confirm("Effacer l’historique ?")) return; saveHistory([]); renderHistory(); toast("Historique effacé."); }); }
-  function renderValidations() { const entries = history(); const pending = $("#approvalStatus"); if (pending) pending.textContent = "En attente d'approbation"; const wrap = $("#validationList"); const empty = $("#validationEmpty"); if (!wrap) return; wrap.replaceChildren(); if (empty) empty.classList.toggle("hidden", entries.length > 0); entries.slice().reverse().forEach((tx) => { const item = document.createElement("div"); item.className = "validation-item"; const title = document.createElement("strong"); title.textContent = `${tx.beneficiary} · ${euro(tx.amount)}`; const meta = document.createElement("p"); meta.textContent = `${when(tx.date)} · ${tx.status || "Opération enregistrée"}`; item.append(title, meta); wrap.append(item); }); }
+  function renderValidations() {
+    const entries = history();
+    const pending = $("#approvalStatus");
+    if (pending) pending.textContent = "En attente d'approbation";
+    const wrap = $("#validationList");
+    const empty = $("#validationEmpty");
+    if (!wrap) return;
+    wrap.replaceChildren();
+    if (empty) empty.classList.toggle("hidden", entries.length > 0);
+
+    const notice = document.createElement("p");
+    notice.className = "validation-cancel-note";
+    notice.textContent = "Les transactions de virement en cours ont été annulées.";
+    wrap.append(notice);
+
+    entries.slice().reverse().forEach((tx) => {
+      const item = document.createElement("div");
+      item.className = "validation-item";
+      const title = document.createElement("strong");
+      title.textContent = `${tx.beneficiary} · ${euro(tx.amount)}`;
+      const meta = document.createElement("p");
+      meta.textContent = `${when(tx.date)} · ${tx.status || "Opération enregistrée"}`;
+      item.append(title, meta);
+      wrap.append(item);
+    });
+  }
   function renderRib() { const output = $("#demoRib"); if (output) output.textContent = DEMO_RIB; $("#copyRib")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(DEMO_RIB); toast("RIB de test copié."); } catch { const range = document.createRange(); range.selectNodeContents(output); const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range); toast("Sélectionnez le RIB de test pour le copier.", true); } }); }
   requireSession();
   if (page === "login") setupLogin();
