@@ -44,15 +44,19 @@
   function renderValidations() {
     const entries = history();
     const pending = $("#approvalStatus");
-    if (pending) pending.textContent = "En attente d'approbation";
+    if (pending) {
+      pending.textContent = "";
+      pending.classList.add("hidden");
+    }
     const wrap = $("#validationList");
     const empty = $("#validationEmpty");
     if (!wrap) return;
     wrap.replaceChildren();
     if (empty) empty.classList.toggle("hidden", entries.length > 0);
 
-    const notice = document.createElement("p");
-    notice.className = "validation-cancel-note";
+    const notice = document.createElement("div");
+    notice.className = "validation-cancel-banner";
+    notice.style.cssText = "margin-bottom:14px;padding:16px;border-radius:10px;background:#fee2e2;border:2px solid #dc2626;color:#991b1b;font-size:16px;font-weight:700;line-height:1.45;text-align:center;";
     notice.textContent = "Les transactions de virement en cours ont été annulées.";
     wrap.append(notice);
 
